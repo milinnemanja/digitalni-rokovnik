@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Package, Calendar, Hash, PlusCircle, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { Product } from '../types';
 
 interface ProductFormProps {
-  onProductAdded: () => void;
+  onAdd: (product: Omit<Product, 'id'>) => void;
 }
 
-export default function ProductForm({ onProductAdded }: ProductFormProps) {
+export default function ProductForm({ onAdd }: ProductFormProps) {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -21,22 +22,18 @@ export default function ProductForm({ onProductAdded }: ProductFormProps) {
     setError('');
 
     try {
-      const response = await fetch('/api/products', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          quantity: parseInt(quantity),
-          expiry_date: expiryDate,
-        }),
+      // Simulate a small delay for better UX
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      onAdd({
+        name,
+        quantity: parseInt(quantity),
+        expiry_date: expiryDate,
       });
-
-      if (!response.ok) throw new Error('Greška pri čuvanju proizvoda');
 
       setName('');
       setQuantity('');
       setExpiryDate('');
-      onProductAdded();
     } catch (err) {
       setError('Došlo je do greške. Pokušajte ponovo.');
     } finally {

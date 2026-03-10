@@ -12,29 +12,48 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'home' | 'list' | 'add' | 'instructions'>('home');
   const [loading, setLoading] = useState(true);
 
-  const fetchProducts = async () => {
+  const loadProducts = () => {
+    setLoading(true);
     try {
-      const response = await fetch('/api/products');
-      const data = await response.json();
-      setProducts(data);
+      const savedProducts = localStorage.getItem('digitalni_rokovnik_products');
+      if (savedProducts) {
+        setProducts(JSON.parse(savedProducts));
+      }
     } catch (error) {
-      console.error('Failed to fetch products:', error);
+      console.error('Failed to load products:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const deleteProduct = async (id: number) => {
+  const saveProducts = (newProducts: Product[]) => {
     try {
-      await fetch('/api/products/' + id, { method: 'DELETE' });
-      setProducts(products.filter(p => p.id !== id));
+      localStorage.setItem('digitalni_rokovnik_products', JSON.stringify(newProducts));
+      setProducts(newProducts);
     } catch (error) {
-      console.error('Failed to delete product:', error);
+      console.error('Failed to save products:', error);
     }
   };
 
+  const addProduct = (newProduct: Omit<Product, 'id'>) => {
+    const productWithId: Product = {
+      ...newProduct,
+      id: Date.now(), // Simple unique ID
+    };
+    const updatedProducts = [...products, productWithId].sort((a, b) => 
+      new Date(a.expiry_date).getTime() - new Date(b.expiry_date).getTime()
+    );
+    saveProducts(updatedProducts);
+    setActiveTab('list');
+  };
+
+  const deleteProduct = (id: number) => {
+    const updatedProducts = products.filter(p => p.id !== id);
+    saveProducts(updatedProducts);
+  };
+
   useEffect(() => {
-    fetchProducts();
+    loadProducts();
   }, []);
 
   return (
@@ -107,10 +126,7 @@ export default function App() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
             >
-              <ProductForm onProductAdded={() => {
-                fetchProducts();
-                setActiveTab('list');
-              }} />
+              <ProductForm onAdd={addProduct} />
             </motion.div>
           )}
           
@@ -149,9 +165,7 @@ export default function App() {
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-zinc-200 px-6 py-3 flex justify-around items-center md:hidden z-20">
           <button
             onClick={() => setActiveTab('home')}
-            className={`flex flex-col items-center gap-1 transition-colors ${
-              activeTab === 'home' ? 'text-emerald-600' : 'text-zinc-400'
-            }`}
+            className="flex flex-col items-center gap-1 transition-colors text-zinc-400"
           >
             <HomeIcon className="w-6 h-6" />
             <span className="text-[10px] font-medium uppercase tracking-wider">Početna</span>
