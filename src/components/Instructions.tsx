@@ -47,7 +47,7 @@ export default function Instructions({ onBack }: InstructionsProps) {
               </div>
               <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-100 rounded-2xl">
                 <Clock className="w-5 h-5 text-orange-600" />
-                <span className="text-sm font-medium text-orange-700">Narandžasto: Ističe za 3 dana ili manje</span>
+                <span className="text-sm font-medium text-orange-700">Narandžasto: Ističe za 10 dana ili manje</span>
               </div>
               <div className="flex items-center gap-3 p-3 bg-emerald-50 border border-emerald-100 rounded-2xl">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />

@@ -29,13 +29,13 @@ export default function ProductList({ products, onDelete }: ProductListProps) {
 
   const getStatusColor = (days: number) => {
     if (days < 0) return 'text-red-600 bg-red-50 border-red-100';
-    if (days <= 3) return 'text-orange-600 bg-orange-50 border-orange-100';
+    if (days <= 10) return 'text-orange-600 bg-orange-50 border-orange-100';
     return 'text-emerald-600 bg-emerald-50 border-emerald-100';
   };
 
   const getStatusIcon = (days: number) => {
     if (days < 0) return <AlertCircle className="w-4 h-4" />;
-    if (days <= 3) return <Clock className="w-4 h-4" />;
+    if (days <= 10) return <Clock className="w-4 h-4" />;
     return <CheckCircle2 className="w-4 h-4" />;
   };
 
